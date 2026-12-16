@@ -1,6 +1,8 @@
+chromedriver
+airbnb.csv
+
 # Rust build artifacts
 /target/
-chromedriver
 
 # IDE files
 .idea/

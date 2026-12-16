@@ -97,7 +97,7 @@ You can open `airbnb.csv` using any spreadsheet application, such as Microsoft E
 The following features are implemented or planned:
 
 - [x] Basic Airbnb scraping.
-- [ ] Skip listings without a title.
+- [x] Skip listings without a title.
 - [ ] Extract listing URLs.
 - [ ] Store prices as numeric values.
 - [ ] Extract listing images.

@@ -98,7 +98,7 @@ The following features are implemented or planned:
 
 - [x] Basic Airbnb scraping.
 - [x] Skip listings without a title.
-- [ ] Extract listing URLs.
+- [x] Extract listing URLs.
 - [ ] Store prices as numeric values.
 - [ ] Extract listing images.
 - [ ] Add city-based search.

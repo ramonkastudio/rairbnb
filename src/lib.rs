@@ -165,6 +165,7 @@ struct BnbDetails {
     availability: String,
     price: String,
     star: String,
+    detail_url: String
 }
 impl BnbDetails {
     async fn from(house_elem: WebElement) -> Result<Option<Self>, WebDriverError> {
@@ -179,6 +180,7 @@ impl BnbDetails {
         let availability = BnbDetails::get_availability(&house_elem).await?;
         let price = BnbDetails::get_price(&house_elem).await?;
         let star = BnbDetails::get_star(&house_elem).await?;
+        let detail_url = BnbDetails::get_detail_url(&house_elem).await?;
 
         Ok(Some(Self {
             title,
@@ -187,6 +189,7 @@ impl BnbDetails {
             availability,
             price,
             star,
+            detail_url
         }))
     }
 
@@ -319,5 +322,16 @@ impl BnbDetails {
         } else {
             Ok(false)
         }
+    }
+
+    async fn get_detail_url(house_elem: &WebElement) -> Result<String, WebDriverError> {
+        let detail_url = house_elem
+            .find(By::Css(":scope div[data-testid=\"card-container\"] a"))
+            .await?
+            .attr("href")
+            .await?
+            .unwrap_or_default();
+
+        Ok(detail_url)
     }
 }

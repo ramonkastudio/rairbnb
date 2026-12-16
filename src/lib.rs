@@ -90,9 +90,13 @@ async fn scrape_all(driver: WebDriver) -> Result<(), Box<dyn Error>> {
                     }
 
                     for house_elem in house_elems {
-                        let bnb_details = BnbDetails::from(house_elem).await?;
-                        wtr.serialize(bnb_details)?;
 
+                        let bnb_details = match BnbDetails::from(house_elem).await? {
+                            Some(details) => details,
+                            None => break,
+                        };
+
+                        wtr.serialize(bnb_details)?;
                     }
 
                     load_next_page(next_page_button, &driver).await?;
@@ -161,41 +165,48 @@ struct BnbDetails {
     availability: String,
     price: String,
     star: String,
+    detail_url: String
 }
 impl BnbDetails {
-    async fn from(house_elem: WebElement) -> Result<Self, WebDriverError> {
+    async fn from(house_elem: WebElement) -> Result<Option<Self>, WebDriverError> {
 
-        let title = BnbDetails::get_title(&house_elem).await?;
+        let title = match BnbDetails::get_title(&house_elem).await? {
+            Some(title) => title,
+            None => return Ok(None),
+        };
+
         let description = BnbDetails::get_description(&house_elem).await?;
         let host = BnbDetails::get_host(&house_elem).await?;
         let availability = BnbDetails::get_availability(&house_elem).await?;
         let price = BnbDetails::get_price(&house_elem).await?;
         let star = BnbDetails::get_star(&house_elem).await?;
+        let detail_url = BnbDetails::get_detail_url(&house_elem).await?;
 
-        Ok(Self {
+        Ok(Some(Self {
             title,
             description,
             host,
             availability,
             price,
             star,
-        })
+            detail_url
+        }))
     }
 
-    async fn get_title(house_elem: &WebElement) -> Result<String, WebDriverError> {
+    async fn get_title(house_elem: &WebElement) -> Result<Option<String>, WebDriverError> {
 
         let title = house_elem
             .find(By::Css(":scope div[data-testid=\"card-container\"] > div:nth-child(2) > div:nth-child(2) > div:nth-child(1)"))
             .await;
 
-        if let Ok(title) = title {
-            //let html = title.outer_html().await?;
-            //println!("html: {}", html.chars().take(300).collect::<String>());
-            println!("title: {}", title.text().await?);
-            title.text().await
-        } else {
-            Ok("".to_string())
-        }
+        match title {
+            Ok(title) => {
+                Ok(Some(title.text().await?))
+            }
+            Err(_) => {
+                Ok(None)
+            }
+        }        
     }
 
     async fn get_description(house_elem: &WebElement) -> Result<String, WebDriverError> {
@@ -205,8 +216,6 @@ impl BnbDetails {
             .await;
             
         if let Ok(description) = description {
-            //let html = host.outer_html().await?;
-            //println!("html: {}", html.chars().take(300).collect::<String>());
             println!("description: {}", description.text().await?);
             description.text().await
         } else {
@@ -313,5 +322,16 @@ impl BnbDetails {
         } else {
             Ok(false)
         }
+    }
+
+    async fn get_detail_url(house_elem: &WebElement) -> Result<String, WebDriverError> {
+        let detail_url = house_elem
+            .find(By::Css(":scope div[data-testid=\"card-container\"] a"))
+            .await?
+            .attr("href")
+            .await?
+            .unwrap_or_default();
+
+        Ok(detail_url)
     }
 }
